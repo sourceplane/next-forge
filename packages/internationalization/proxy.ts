@@ -41,4 +41,3 @@ export const config = {
 //https://nextjs.org/docs/app/building-your-application/routing/internationalization
 //https://github.com/vercel/next.js/tree/canary/examples/i18n-routing
 //https://github.com/QuiiBz/next-international
-//https://next-international.vercel.app/docs/app-middleware-configuration
