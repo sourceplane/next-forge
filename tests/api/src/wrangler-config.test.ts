@@ -107,9 +107,12 @@ describe("apps/api wrangler config", () => {
     expect(config.compatibility_flags).toContain("nodejs_compat");
     expect(config.observability).toEqual({ enabled: true });
     expect(config.assets).toEqual({ directory: ".open-next/assets", binding: "ASSETS" });
-    // The custom entry, and upstream's one Vercel cron as a Cron Trigger.
+    // The custom entry, and no Cron Trigger: upstream's one Vercel cron...
     expect(config.main).toBe("worker.ts");
-    expect(config.triggers).toEqual({ crons: ["0 0 * * *"] });
+    expect(config.triggers).toEqual({ crons: [] });
+    // ...run daily at 00:00 UTC on TickerDO's alarm instead (ticker.ts).
+    expect(config.durable_objects).toEqual({ bindings: [{ name: "TICKER", class_name: "TickerDO" }] });
+    expect(config.migrations).toEqual([{ tag: "ticker-v1", new_sqlite_classes: ["TickerDO"] }]);
     expect(config.hyperdrive[0].binding).toBe("HYPERDRIVE");
   });
 });

@@ -1,6 +1,6 @@
 # api
 
-The API — Stripe and Clerk webhooks, health, and the daily keep-alive on a Cron Trigger (Next.js route handlers on Cloudflare Workers via @opennextjs/cloudflare, per environment)
+The API — Stripe and Clerk webhooks, health, and the daily keep-alive on a Durable Object alarm (Next.js route handlers on Cloudflare Workers via @opennextjs/cloudflare, per environment)
 
 A Cloudflare Worker with Static Assets (server rendering plus static files), deployed per environment by its CI lane.
 

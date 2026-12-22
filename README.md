@@ -16,7 +16,7 @@ Static Assets**, one Worker per app through
 [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare), with its
 database a **Supabase** project's Postgres reached through **Cloudflare
 Hyperdrive**, files in **R2**, the contact form's rate limit in **Workers KV**
-and the keep-alive as a **Cron Trigger**, all four provisioned by Terraform
+and the keep-alive on a **Durable Object alarm**, the first three provisioned by Terraform
 through [Orun](https://github.com/sourceplane/orun) and the schema applied by
 Orun's `db-migrate` — and packaged as an **Orun baseline**: one command takes
 a new product from nothing to live on stage and prod, in its own repository,
@@ -26,7 +26,8 @@ The template's code is the code. What the port changes is what the Workers
 runtime, Workers Free's 3 MiB per Worker and a fresh, unattended deployment
 force: Prisma's client becomes the same `database.page` calls over postgres.js
 through Hyperdrive, Vercel Blob becomes R2, Upstash becomes KV, Vercel Cron a
-Cron Trigger, the Sentry and BetterStack SDKs Workers Logs, and every SaaS —
+Durable Object alarm (no Cron Trigger, so none of the free plan's five per
+account), the Sentry and BetterStack SDKs Workers Logs, and every SaaS —
 Clerk included, which upstream requires — becomes optional, so the three
 Workers deploy and serve before their owner has signed up for any of them.
 Vercel's next-forge is MIT-licensed ([LICENSE](LICENSE)). See
@@ -87,7 +88,7 @@ config, bucket and namespace. None of this repository's machinery ships.
 | The product's name | `packages/seo/site.ts` (`SITE_NAME`) |
 | The app: dashboard, search, webhooks portal, collaboration, notifications, sign-in and sign-up | `apps/app` → Worker `next-forge-app-<env>` |
 | The marketing site: home, pricing, blog, legal pages, contact form, six locales | `apps/web` → Worker `next-forge-web-<env>` |
-| The API: health, the keep-alive and its Cron Trigger (`worker.ts`), the Stripe and Clerk webhooks | `apps/api` → Worker `next-forge-api-<env>` |
+| The API: health, the keep-alive and its alarm (`worker.ts`, `ticker.ts`), the Stripe and Clerk webhooks | `apps/api` → Worker `next-forge-api-<env>` |
 | The shared packages (auth, database, design system, CMS, email, payments, …) | `packages/*` (`@repo/*`) |
 | The database client (Prisma's `database.page` calls over postgres.js through Hyperdrive) | `packages/database` |
 | The schema as migrations, and their runner | `packages/db` (`@saas/db`), run by `infra/db-migrate` |
@@ -118,7 +119,7 @@ step are the product's README, [`.baseline/product/README.md`](.baseline/product
 | Neon Postgres through Prisma 7 | A Supabase project's Postgres through Hyperdrive; `@repo/database` keeps `database.page.findMany/create/delete`, over postgres.js, one client per call |
 | `prisma migrate` | `infra/db-migrate` applies `packages/db/src/migrations` through Supabase's Management API, per environment, before the Workers deploy; RLS closes the tables to Supabase's Data API |
 | Prisma Studio (`apps/studio`) | Supabase's Table Editor |
-| Vercel Cron → `/cron/keep-alive` | A Cron Trigger (`0 0 * * *`) on the API Worker, whose `worker.ts` runs the same route; it also keeps a free Supabase project from pausing |
+| Vercel Cron → `/cron/keep-alive` | A Durable Object alarm (`TickerDO`, daily at 00:00 UTC) on the API Worker, whose `worker.ts` runs the same route — not a Cron Trigger, which stage and prod would take two of the free plan's five per account for; it also keeps a free Supabase project from pausing |
 | Vercel Blob (`@repo/storage`) | The `STORAGE` R2 bucket on the app Worker: `put`, `get`, `head`, `list`, `del` |
 | Upstash rate limit (`@repo/rate-limit`) | The same `slidingWindow` API over the `RATE_LIMIT` KV namespace on the marketing site |
 | OpenAI (`@repo/ai`) | Workers AI through the app Worker's `AI` binding, no key; OpenAI when `OPENAI_API_KEY` is set |
