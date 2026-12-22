@@ -22,13 +22,18 @@
   // Workers Logs: where upstream's Sentry and BetterStack logging went
   // (@repo/observability).
   "observability": { "enabled": true },
-  // Upstream's vercel.json cron, daily at midnight UTC: /cron/keep-alive
-  // writes and deletes a row, so a Supabase free project (which pauses after
-  // a week idle, as Neon's did) stays awake. One trigger per Worker — two for
-  // stage and prod — fits Workers Free's five per account.
+  // NO Cron Trigger. Workers Free allows five per ACCOUNT, across every Worker
+  // and environment, and this template deploys stage and prod: one trigger was
+  // two of the five. The job runs on TickerDO's alarm instead (ticker.ts, daily at 00:00 UTC). The empty
+  // list is explicit so a deploy removes the trigger an older version
+  // registered.
   "triggers": {
-    "crons": ["0 0 * * *"]
+    "crons": []
   },
+  "durable_objects": {
+    "bindings": [{ "name": "TICKER", "class_name": "TickerDO" }]
+  },
+  "migrations": [{ "tag": "ticker-v1", "new_sqlite_classes": ["TickerDO"] }],
   // The Supabase project's Postgres, fronted by Hyperdrive (@repo/database).
   "hyperdrive": [
     {

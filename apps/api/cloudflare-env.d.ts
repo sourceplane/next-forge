@@ -6,6 +6,8 @@
 interface CloudflareEnv {
   HYPERDRIVE: { connectionString: string };
   ASSETS: { fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> };
+  /** The keep-alive's clock: TickerDO (worker.ts, ticker.ts). */
+  TICKER?: import("./ticker").TickerNamespace;
 }
 
 interface ExecutionContext {
